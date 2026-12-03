@@ -1,11 +1,11 @@
 import cv2
 import numpy as np
 import math
+
 ## Ramirez Azul NC 0441 NL 47
-# Rutas de tus dos imágenes (Naranja y Morado)
+# Rutas de tus imágenes
 rutas_imagenes = [
     ('Naranja', 'imagenes originales/naranja.jpg', 'crop_naranja.jpg'),
-    ('Morado',  'imagenes originales/morado.jpg',  'crop_morado.jpg')
 ]
 
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
@@ -87,7 +87,12 @@ for nombre, ruta_imagen, nombre_recorte in rutas_imagenes:
 
     if len(faces_detected) > 0:
         roi_gray = img_gray[y:y+h, x:x+w]
-        eyes = eyes_cascade.detectMultiScale(roi_gray)
+        eyes = eyes_cascade.detectMultiScale(
+            roi_gray,
+            scaleFactor=1.05,
+            minNeighbors=2,
+            minSize=(10, 10)
+        )
 
         for (ex, ey, ew, eh) in eyes:
             cv2.rectangle(img_rostro_ojos, (x + ex, y + ey), (x + ex + ew, y + ey + eh), (255, 255, 255), 2)
@@ -138,7 +143,6 @@ for nombre, ruta_imagen, nombre_recorte in rutas_imagenes:
     # ==========================================
     # 8. NORMALIZACIÓN
     # ==========================================
-
     norm_img = np.zeros((300, 300))
     norm_img = cv2.normalize(img_resized, norm_img, 0, 255, cv2.NORM_MINMAX)
 
